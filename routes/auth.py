@@ -11,14 +11,16 @@ def login():
         username = request.form['username']
         password = request.form['password']
         user = User.query.filter_by(username=username).first()
+
         if user and check_password_hash(user.password, password):
             login_user(user)
             if user.role in ['admin', 'parent', 'staff']:
-                return redirect(f'/{user.role}')
+                return redirect(url_for(user.role))  # Matches endpoint names in dashboard.py
             else:
-                flash('Invalid role')
+                flash('Invalid role assigned to user.')
         else:
-            flash('Invalid credentials')
+            flash('Invalid credentials. Please try again.')
+
     return render_template('login.html')
 
 @auth_bp.route('/logout')
