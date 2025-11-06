@@ -13,8 +13,12 @@ def login():
         user = User.query.filter_by(username=username).first()
         if user and check_password_hash(user.password, password):
             login_user(user)
-            return redirect(url_for(f'{user.role}_dashboard'))
-        flash('Invalid credentials')
+            if user.role in ['admin', 'parent', 'staff']:
+                return redirect(f'/{user.role}')
+            else:
+                flash('Invalid role')
+        else:
+            flash('Invalid credentials')
     return render_template('login.html')
 
 @auth_bp.route('/logout')
